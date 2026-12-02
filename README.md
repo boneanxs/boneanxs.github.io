@@ -1,4 +1,4 @@
-# KpLearner
+# Rexan's blog
 
 个人博客源码，基于 [Astro](https://astro.build)，部署在 <https://boneanxs.github.io>。
 

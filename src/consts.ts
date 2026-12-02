@@ -1,5 +1,5 @@
 // Global site settings.
-export const SITE_TITLE = 'KpLearner';
+export const SITE_TITLE = "Rexan's blog";
 export const SITE_DESCRIPTION = '学习、记录与思考';
 export const SITE_LANG = 'zh-CN';
 export const GITHUB_URL = 'https://github.com/boneanxs';
