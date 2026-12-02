@@ -1,0 +1,158 @@
+---
+import type { MarkdownHeading } from 'astro';
+
+interface Props {
+	headings: MarkdownHeading[];
+}
+const items = Astro.props.headings.filter((h) => h.depth >= 2 && h.depth <= 3 && h.slug);
+const minDepth = Math.min(...items.map((h) => h.depth));
+---
+
+{items.length >= 2 && (
+	<aside class="toc" aria-label="文章目录">
+		<details open>
+			<summary class="eyebrow">目录</summary>
+			<ol>
+				{items.map((h) => (
+					<li class={`d${h.depth - minDepth}`}>
+						<a href={`#${h.slug}`} data-slug={h.slug}>{h.text}</a>
+					</li>
+				))}
+			</ol>
+		</details>
+	</aside>
+)}
+
+<script>
+	const toc = document.querySelector<HTMLElement>('.toc');
+	if (toc) {
+		const details = toc.querySelector('details')!;
+		const links = [...toc.querySelectorAll<HTMLAnchorElement>('a[data-slug]')];
+		const targets = links
+			.map((a) => document.getElementById(decodeURIComponent(a.dataset.slug!)))
+			.filter((el): el is HTMLElement => !!el);
+
+		// Wide screens: sidebar, always expanded. Narrow screens: collapsed block above the post.
+		const wide = matchMedia('(min-width: 1100px)');
+		const syncOpen = () => (details.open = wide.matches);
+		syncOpen();
+		wide.addEventListener('change', syncOpen);
+
+		let current: HTMLAnchorElement | undefined;
+		const update = () => {
+			const offset = 80; // a little breathing room above the heading
+			let active = targets[0];
+			for (const el of targets) {
+				if (el.getBoundingClientRect().top - offset <= 0) active = el;
+				else break;
+			}
+			// At the very bottom, highlight the last heading even if it never reaches the top.
+			if (innerHeight + scrollY >= document.documentElement.scrollHeight - 2) {
+				active = targets[targets.length - 1];
+			}
+			const link = links.find((a) => decodeURIComponent(a.dataset.slug!) === active?.id);
+			if (link === current) return;
+			current?.classList.remove('active');
+			link?.classList.add('active');
+			current = link;
+			// Keep the active entry visible when the TOC itself scrolls.
+			if (link && wide.matches) link.scrollIntoView({ block: 'nearest' });
+		};
+
+		let ticking = false;
+		addEventListener(
+			'scroll',
+			() => {
+				if (ticking) return;
+				ticking = true;
+				requestAnimationFrame(() => {
+					update();
+					ticking = false;
+				});
+			},
+			{ passive: true },
+		);
+		addEventListener('resize', update);
+		update();
+
+		// On narrow screens, collapse the TOC after jumping to a section.
+		toc.addEventListener('click', (e) => {
+			if ((e.target as HTMLElement).closest('a') && !wide.matches) details.open = false;
+		});
+	}
+</script>
+
+<style>
+	.toc {
+		font-size: 1rem;
+		line-height: 1.5;
+	}
+	summary {
+		cursor: pointer;
+		color: var(--text);
+		margin: 0;
+	}
+	ol {
+		list-style: none;
+		margin: 0;
+		padding: 0;
+	}
+	li {
+		margin: 0;
+	}
+	li + li.d0 {
+		margin-top: 0.75rem;
+	}
+	li + li.d1 {
+		margin-top: 0.3rem;
+	}
+	li.d1 {
+		padding-left: 0.75rem;
+		font-size: 0.875rem;
+	}
+	a {
+		display: block;
+		color: var(--text-soft);
+		font-weight: 400;
+		transition: color 0.2s;
+	}
+	a:hover {
+		color: var(--text);
+		text-decoration: none;
+	}
+	a.active {
+		color: var(--accent);
+	}
+
+	/* Narrow screens: collapsible box above the post */
+	@media (max-width: 1099px) {
+		.toc {
+			margin-bottom: 2.5rem;
+			padding: 1rem 1.25rem;
+			border-radius: var(--radius);
+			background: var(--bg-soft);
+		}
+		details[open] summary {
+			margin-bottom: 1rem;
+		}
+	}
+
+	/* Wide screens: sticky sidebar column */
+	@media (min-width: 1100px) {
+		.toc {
+			position: sticky;
+			top: 2rem;
+			max-height: calc(100vh - 4rem);
+			overflow-y: auto;
+			padding-top: 0.3rem;
+		}
+		summary {
+			list-style: none;
+			pointer-events: none;
+			margin-bottom: 1.2rem;
+		}
+		summary::-webkit-details-marker {
+			display: none;
+		}
+	}
+</style>

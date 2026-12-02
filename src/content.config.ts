@@ -15,6 +15,8 @@ const blog = defineCollection({
 			tags: z.array(z.string()).default([]),
 			heroImage: z.optional(image()),
 			draft: z.boolean().default(false),
+			// Show in the home page "推荐阅读" sidebar.
+			featured: z.boolean().default(false),
 		}),
 });
 

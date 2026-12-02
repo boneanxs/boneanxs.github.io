@@ -8,8 +8,11 @@ interface Props {
 	title?: string;
 	description?: string;
 	image?: string;
+	/** Use the full two-column container instead of a single centered column. */
+	wide?: boolean;
 }
-const props = Astro.props;
+const { wide = false, ...props } = Astro.props;
+const hasHero = Astro.slots.has('hero');
 ---
 
 <!doctype html>
@@ -19,10 +22,73 @@ const props = Astro.props;
 		<slot name="head" />
 	</head>
 	<body>
-		<Header />
-		<main>
+		<div class:list={['sky', { 'has-hero': hasHero }]}>
+			<Header />
+			{hasHero && (
+				<div class="hero container">
+					<slot name="hero" />
+				</div>
+			)}
+			<!-- Decorative clouds: back layer tinted, front layer matches the page background -->
+			<svg class="clouds" viewBox="0 0 1440 200" preserveAspectRatio="none" aria-hidden="true">
+				<path
+					class="back"
+					d="M0 120 C60 70 170 60 250 95 C300 40 420 30 480 85 C560 60 640 70 680 110 C760 30 900 20 960 80 C1010 20 1130 0 1190 60 C1260 30 1380 40 1440 90 L1440 200 L0 200 Z"
+				/>
+				<path
+					class="front"
+					d="M0 150 C80 120 200 115 290 140 C360 95 480 95 540 135 C620 110 700 115 740 140 C820 80 960 75 1030 125 C1090 85 1200 80 1260 115 C1320 95 1400 100 1440 120 L1440 200 L0 200 Z"
+				/>
+			</svg>
+		</div>
+		<main class:list={['container', { wide }]}>
 			<slot />
 		</main>
 		<Footer />
 	</body>
 </html>
+
+<style>
+	.sky {
+		position: relative;
+		background: linear-gradient(to bottom, var(--sky-from), var(--sky-to));
+		padding-bottom: 72px;
+		transition: background 0.35s;
+	}
+	.sky.has-hero {
+		padding-bottom: 150px;
+	}
+	.hero {
+		position: relative;
+		z-index: 1;
+		padding-top: clamp(2.5rem, 6vw, 6rem);
+	}
+	.clouds {
+		position: absolute;
+		left: 0;
+		bottom: -1px;
+		width: 100%;
+		height: 100px;
+		pointer-events: none;
+	}
+	.sky.has-hero .clouds {
+		height: clamp(90px, 13vw, 190px);
+	}
+	.clouds .back {
+		fill: var(--cloud-back);
+	}
+	.clouds .front {
+		fill: var(--bg);
+	}
+	main {
+		flex: 1;
+		min-width: 0;
+		overflow-wrap: break-word;
+		padding-top: 3rem;
+		padding-bottom: 6rem;
+	}
+	/* Single-column pages stay left-aligned with the header, at reading width */
+	main:not(.wide) > :global(*) {
+		max-width: var(--content-width);
+	}
+</style>

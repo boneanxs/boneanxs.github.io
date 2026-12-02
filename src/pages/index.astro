@@ -1,28 +1,181 @@
 ---
-import PostList from '../components/PostList.astro';
-import { SITE_DESCRIPTION, SITE_TITLE } from '../consts';
+import { SITE_DESCRIPTION } from '../consts';
 import Base from '../layouts/Base.astro';
-import { getPosts } from '../utils/posts';
+import { allTags, getPosts, postUrl, tagUrl } from '../utils/posts';
 
 const posts = await getPosts();
+const tags = allTags(posts);
+const featured = posts.filter((p) => p.data.featured);
+const picks = (featured.length > 0 ? featured : posts).slice(0, 8);
+const fmt = (d: Date) =>
+	d.toLocaleDateString('zh-CN', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'Asia/Shanghai' });
 ---
 
-<Base description={SITE_DESCRIPTION}>
-	<div class="intro">
-		<h1>{SITE_TITLE}</h1>
-		<p class="muted">{SITE_DESCRIPTION} · 共 {posts.length} 篇文章</p>
+<Base description={SITE_DESCRIPTION} wide>
+	<div class="layout">
+		<section>
+			<h2 class="eyebrow pink">文章</h2>
+			<ul class="posts">
+				{posts.map((p) => (
+					<li>
+						<a class="title" href={postUrl(p)}>
+							{p.data.title}
+							{p.data.draft && <span class="muted"> (草稿)</span>}
+						</a>
+						<p class="date">
+							<time datetime={p.data.pubDate.toISOString()}>{fmt(p.data.pubDate)}</time>
+							{p.data.category && <span> · {p.data.category}</span>}
+						</p>
+						{p.data.description && <p class="excerpt">{p.data.description}</p>}
+						<a class="more" href={postUrl(p)} aria-label={`阅读全文：${p.data.title}`}>阅读全文</a>
+					</li>
+				))}
+			</ul>
+		</section>
+
+		<aside>
+			<section>
+				<h2 class="eyebrow pink">按标签浏览</h2>
+				<ul class="chips">
+					{tags.map(([t]) => (
+						<li><a href={tagUrl(t)}>{t}</a></li>
+					))}
+				</ul>
+			</section>
+			<section>
+				<h2 class="eyebrow pink">推荐阅读</h2>
+				<ul class="picks">
+					{picks.map((p) => (
+						<li>
+							<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+							<a href={postUrl(p)}>{p.data.title}</a>
+						</li>
+					))}
+				</ul>
+			</section>
+		</aside>
 	</div>
-	<PostList posts={posts} />
 </Base>
 
 <style>
-	.intro {
-		margin-bottom: 2.5rem;
+	.layout {
+		display: grid;
+		grid-template-columns: minmax(0, 620px) 300px;
+		justify-content: space-between;
+		gap: 4rem;
+		align-items: start;
 	}
-	.intro h1 {
+	ul {
+		list-style: none;
 		margin: 0;
+		padding: 0;
 	}
-	.intro p {
+
+	.posts li + li {
+		margin-top: 3.5rem;
+	}
+	.title {
+		display: block;
+		font-size: 1.3rem;
+		font-weight: 650;
+		line-height: 1.4;
+		color: var(--text);
+	}
+	.title:hover {
+		color: var(--accent);
+		text-decoration: none;
+	}
+	.date {
 		margin: 0.3rem 0 0;
+		font-size: 0.95rem;
+		font-weight: 500;
+		color: var(--text-soft);
+	}
+	.excerpt {
+		margin: 0.9rem 0 0;
+		font-size: 1rem;
+		line-height: 1.75;
+		display: -webkit-box;
+		-webkit-line-clamp: 3;
+		-webkit-box-orient: vertical;
+		overflow: hidden;
+	}
+	.more {
+		display: inline-block;
+		margin-top: 0.9rem;
+		font-size: 0.95rem;
+		font-weight: 700;
+		color: var(--text);
+	}
+	.more:hover {
+		color: var(--accent);
+	}
+
+	aside section + section {
+		margin-top: 3.5rem;
+	}
+	.chips {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.6rem;
+	}
+	.chips a {
+		display: block;
+		padding: 0.15rem 0.75rem;
+		border-radius: 6px;
+		background: var(--chip-bg);
+		color: var(--chip-text);
+		font-size: 0.875rem;
+		font-weight: 500;
+		transition: transform 0.2s, background-color 0.2s;
+	}
+	.chips a:hover {
+		text-decoration: none;
+		transform: translateY(-2px);
+	}
+	.picks li {
+		display: flex;
+		gap: 0.75rem;
+		align-items: baseline;
+		margin-left: -1.75rem;
+	}
+	.picks li + li {
+		margin-top: 0.9rem;
+	}
+	.picks svg {
+		flex: none;
+		position: relative;
+		top: 3px;
+		color: var(--text);
+		transition: transform 0.2s;
+	}
+	.picks li:hover svg {
+		transform: translateX(3px);
+	}
+	.picks a {
+		color: var(--text);
+		font-size: 1.05rem;
+		font-weight: 500;
+		line-height: 1.5;
+	}
+	.picks a:hover {
+		color: var(--accent);
+		text-decoration: none;
+	}
+
+	@media (max-width: 1099px) {
+		.layout {
+			grid-template-columns: minmax(0, 1fr);
+			max-width: var(--content-width);
+		}
+		aside {
+			order: -1;
+		}
+		.picks li {
+			margin-left: 0;
+		}
+		aside section:last-child {
+			display: none; /* keep mobile focused on the list */
+		}
 	}
 </style>

@@ -1,14 +1,32 @@
+/*
+ * Palette inspired by joshwcomeau.com: indigo primary, magenta secondary,
+ * deep-purple headings, soft blue code/callout tints, deep navy dark mode.
+ */
 :root {
-	--bg: #ffffff;
-	--bg-soft: #f6f8fa;
-	--text: #1f2328;
-	--text-soft: #59636e;
-	--border: #d1d9e0;
-	--accent: #1f6feb;
-	--accent-soft: rgba(31, 111, 235, 0.1);
-	--code-bg: #f6f8fa;
+	--bg: hsl(0deg 0% 100%);
+	--bg-soft: hsl(225deg 40% 96%);
+	--text: hsl(222deg 22% 5%);
+	--text-soft: hsl(225deg 15% 40%);
+	--border: hsl(225deg 16% 86%);
+	--accent: hsl(240deg 95% 62%);
+	--accent-soft: hsl(240deg 95% 62% / 0.1);
+	--secondary: hsl(333deg 100% 45%);
+	--heading: hsl(255deg 85% 30%);
+	--code-bg: hsl(225deg 40% 96%);
+	--code-inline-bg: hsl(213deg 80% 93%);
+	--callout-bg: hsl(215deg 100% 40% / 0.08);
+	--callout-border: hsl(245deg 100% 60%);
+	--selection: hsl(240deg 95% 62% / 0.18);
+	--sky-from: hsl(200deg 75% 82%);
+	--sky-to: hsl(200deg 85% 90%);
+	--cloud-back: hsl(200deg 70% 84%);
+	--chip-bg: hsl(200deg 80% 88%);
+	--chip-text: hsl(222deg 22% 5%);
 	--radius: 8px;
-	--width: 740px;
+	--container: 1028px;
+	--content-width: 690px;
+	--toc-width: 250px;
+	--gutter: 32px;
 	--font-sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB',
 		'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif;
 	--font-mono: ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace;
@@ -17,26 +35,48 @@
 
 @media (prefers-color-scheme: dark) {
 	:root:not([data-theme='light']) {
-		--bg: #0d1117;
-		--bg-soft: #151b23;
-		--text: #e6edf3;
-		--text-soft: #9198a1;
-		--border: #3d444d;
-		--accent: #4493f8;
-		--accent-soft: rgba(68, 147, 248, 0.15);
-		--code-bg: #151b23;
+		--bg: hsl(220deg 20% 7%);
+		--bg-soft: hsl(215deg 22% 12%);
+		--text: hsl(0deg 0% 100%);
+		--text-soft: hsl(210deg 14% 70%);
+		--border: hsl(210deg 15% 22%);
+		--accent: hsl(225deg 100% 71%);
+		--accent-soft: hsl(225deg 100% 71% / 0.15);
+		--secondary: hsl(333deg 100% 62%);
+		--heading: hsl(285deg 85% 82%);
+		--code-bg: hsl(215deg 25% 11%);
+		--code-inline-bg: hsl(210deg 22% 18%);
+		--callout-bg: hsl(230deg 100% 69% / 0.1);
+		--callout-border: hsl(230deg 100% 69%);
+		--selection: hsl(230deg 100% 69% / 0.3);
+		--sky-from: hsl(210deg 30% 15%);
+		--sky-to: hsl(210deg 30% 13%);
+		--cloud-back: hsl(210deg 28% 10%);
+		--chip-bg: hsl(210deg 25% 18%);
+		--chip-text: hsl(0deg 0% 100%);
 		color-scheme: dark;
 	}
 }
 :root[data-theme='dark'] {
-	--bg: #0d1117;
-	--bg-soft: #151b23;
-	--text: #e6edf3;
-	--text-soft: #9198a1;
-	--border: #3d444d;
-	--accent: #4493f8;
-	--accent-soft: rgba(68, 147, 248, 0.15);
-	--code-bg: #151b23;
+	--bg: hsl(220deg 20% 7%);
+	--bg-soft: hsl(215deg 22% 12%);
+	--text: hsl(0deg 0% 100%);
+	--text-soft: hsl(210deg 14% 70%);
+	--border: hsl(210deg 15% 22%);
+	--accent: hsl(225deg 100% 71%);
+	--accent-soft: hsl(225deg 100% 71% / 0.15);
+	--secondary: hsl(333deg 100% 62%);
+	--heading: hsl(285deg 85% 82%);
+	--code-bg: hsl(215deg 25% 11%);
+	--code-inline-bg: hsl(210deg 22% 18%);
+	--callout-bg: hsl(230deg 100% 69% / 0.1);
+	--callout-border: hsl(230deg 100% 69%);
+	--selection: hsl(230deg 100% 69% / 0.3);
+	--sky-from: hsl(210deg 30% 15%);
+	--sky-to: hsl(210deg 30% 13%);
+	--cloud-back: hsl(210deg 28% 10%);
+	--chip-bg: hsl(210deg 25% 18%);
+	--chip-text: hsl(0deg 0% 100%);
 	color-scheme: dark;
 }
 
@@ -48,6 +88,16 @@
 
 html {
 	-webkit-text-size-adjust: 100%;
+	scroll-padding-top: 32px;
+}
+@media (prefers-reduced-motion: no-preference) {
+	html {
+		scroll-behavior: smooth;
+	}
+}
+
+::selection {
+	background: var(--selection);
 }
 
 body {
@@ -55,29 +105,51 @@ body {
 	background: var(--bg);
 	color: var(--text);
 	font-family: var(--font-sans);
-	font-size: 17px;
+	font-size: 18px;
 	line-height: 1.8;
 	display: flex;
 	flex-direction: column;
 	min-height: 100vh;
+	-webkit-font-smoothing: antialiased;
+	transition: background-color 0.35s, color 0.35s;
 }
 
-main {
-	flex: 1;
-	min-width: 0; /* let wide code/math blocks scroll instead of stretching the page */
-	overflow-wrap: break-word;
+/* Shared page container: header, hero, main and footer all align to it */
+.container {
 	width: 100%;
-	max-width: var(--width);
-	margin: 0 auto;
-	padding: 2.5rem 16px 4rem;
+	max-width: calc(var(--container) + 2 * var(--gutter));
+	margin-left: auto;
+	margin-right: auto;
+	padding-left: var(--gutter);
+	padding-right: var(--gutter);
+}
+@media (max-width: 640px) {
+	:root {
+		--gutter: 16px;
+	}
+}
+
+/* Small uppercase section label, e.g. 目录 / 文章 */
+.eyebrow {
+	margin: 0 0 1.2rem;
+	font-size: 1rem;
+	font-weight: 700;
+	letter-spacing: 0.12em;
+	text-transform: uppercase;
+	line-height: 1.4;
+}
+.eyebrow.pink {
+	color: var(--secondary);
 }
 
 a {
 	color: var(--accent);
 	text-decoration: none;
+	font-weight: 500;
 }
 a:hover {
 	text-decoration: underline;
+	text-underline-offset: 0.2em;
 }
 
 h1,
@@ -87,22 +159,26 @@ h4,
 h5,
 h6 {
 	line-height: 1.35;
-	margin: 2em 0 0.6em;
-	font-weight: 650;
+	margin: 2.4em 0 0.7em;
+	font-weight: 700;
+	letter-spacing: -0.01em;
 }
 h1 {
-	font-size: 2rem;
+	font-size: 2.4rem;
 }
 h2 {
-	font-size: 1.5rem;
+	font-size: 1.9rem;
+	color: var(--heading);
+	margin-top: 2.8em;
 }
 h3 {
-	font-size: 1.25rem;
+	font-size: 1.3rem;
+	color: var(--heading);
 }
 h4,
 h5,
 h6 {
-	font-size: 1.05rem;
+	font-size: 1.1rem;
 }
 
 img {
@@ -113,21 +189,31 @@ img {
 
 hr {
 	border: none;
-	border-top: 1px solid var(--border);
-	margin: 2.5rem 0;
+	height: 1px;
+	background: var(--border);
+	margin: 3rem 0;
 }
 
+/* Blockquotes double as "callouts" */
 blockquote {
-	margin: 1.5em 0;
-	padding: 0.2em 1em;
-	border-left: 4px solid var(--border);
-	color: var(--text-soft);
+	margin: 2em 0;
+	padding: 1em 1.4em;
+	border-left: 3px solid var(--callout-border);
+	border-radius: 4px 8px 8px 4px;
+	background: var(--callout-bg);
+	color: var(--text);
+}
+blockquote > :first-child {
+	margin-top: 0;
+}
+blockquote > :last-child {
+	margin-bottom: 0;
 }
 
 code {
 	font-family: var(--font-mono);
-	font-size: 0.875em;
-	background: var(--code-bg);
+	font-size: 0.85em;
+	background: var(--code-inline-bg);
 	padding: 0.15em 0.4em;
 	border-radius: 4px;
 }
@@ -135,20 +221,30 @@ code {
 pre {
 	font-family: var(--font-mono);
 	font-size: 0.875rem;
-	line-height: 1.6;
-	padding: 1rem 1.2rem;
+	line-height: 1.65;
+	padding: 1.25rem 1.5rem;
 	border-radius: var(--radius);
-	border: 1px solid var(--border);
 	overflow-x: auto;
 	background: var(--code-bg);
+	margin: 2em 0;
 }
 pre code {
 	background: none;
 	padding: 0;
 	font-size: inherit;
 }
+/* On wide screens let code blocks bleed slightly past the text column */
+@media (min-width: 800px) {
+	.content pre {
+		margin-left: -1.5rem;
+		margin-right: -1.5rem;
+	}
+}
 
-/* Shiki dual theme: switch to dark token colors */
+/* Shiki: use our own background in both themes, switch token colors in dark */
+.astro-code {
+	background-color: var(--code-bg) !important;
+}
 :root[data-theme='dark'] .astro-code,
 :root[data-theme='dark'] .astro-code span {
 	color: var(--shiki-dark) !important;
@@ -168,13 +264,13 @@ table {
 	max-width: 100%;
 	overflow-x: auto;
 	border-collapse: collapse;
-	margin: 1.5em 0;
+	margin: 2em 0;
 	font-size: 0.95rem;
 }
 th,
 td {
 	border: 1px solid var(--border);
-	padding: 0.4em 0.8em;
+	padding: 0.45em 0.9em;
 }
 th {
 	background: var(--bg-soft);
@@ -192,16 +288,18 @@ th {
 
 .tag {
 	display: inline-block;
-	font-size: 0.8rem;
-	line-height: 1.6;
-	padding: 0 0.6em;
-	border-radius: 999px;
-	background: var(--accent-soft);
-	color: var(--accent);
+	font-size: 0.85rem;
+	font-weight: 500;
+	line-height: 1.7;
+	padding: 0.1em 0.75em;
+	border-radius: 6px;
+	background: var(--chip-bg);
+	color: var(--chip-text);
+	transition: transform 0.2s;
 }
 .tag:hover {
 	text-decoration: none;
-	filter: brightness(1.1);
+	transform: translateY(-2px);
 }
 
 .sr-only {

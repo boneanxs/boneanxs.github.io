@@ -1,8 +1,10 @@
 ---
 import 'katex/dist/katex.min.css';
+import type { MarkdownHeading } from 'astro';
 import { Image } from 'astro:assets';
 import FormattedDate from '../components/FormattedDate.astro';
 import Giscus from '../components/Giscus.astro';
+import Toc from '../components/Toc.astro';
 import type { Post } from '../utils/posts';
 import { tagUrl } from '../utils/posts';
 import Base from './Base.astro';
@@ -10,66 +12,112 @@ import Base from './Base.astro';
 interface Props {
 	post: Post;
 	readingMinutes: number;
+	headings?: MarkdownHeading[];
 }
-const { post, readingMinutes } = Astro.props;
+const { post, readingMinutes, headings = [] } = Astro.props;
 const { title, description, pubDate, updatedDate, tags, category, heroImage } = post.data;
 const showUpdated = updatedDate && updatedDate.toDateString() !== pubDate.toDateString();
+// Many older descriptions are auto-extracted excerpts; only short ones read well as a subtitle.
+const subtitle = description && description.length <= 60 ? description : '';
 ---
 
-<Base title={title} description={description} image={heroImage?.src}>
-	<article>
-		<header>
-			<h1 data-pagefind-meta="title">{title}</h1>
-			<div class="meta muted">
-				<FormattedDate date={pubDate} />
-				{showUpdated && <span>· 更新于 <FormattedDate date={updatedDate} /></span>}
-				<span>· 约 {readingMinutes} 分钟</span>
-				{category && <span>· {category}</span>}
+<Base title={title} description={description} image={heroImage?.src} wide>
+	<Fragment slot="hero">
+		<h1 data-pagefind-meta="title">{title}</h1>
+		{subtitle && <p class="subtitle">{subtitle}</p>}
+		<p class="meta">
+			{category && <><span class="label">分类于</span> <strong>{category}</strong><span class="sep">·</span></>}
+			<span class="label">发布于</span> <strong><FormattedDate date={pubDate} /></strong>
+			{showUpdated && <><span class="sep">·</span><span class="label">更新于</span> <strong><FormattedDate date={updatedDate} /></strong></>}
+			<span class="sep">·</span><span class="label">约 {readingMinutes} 分钟</span>
+		</p>
+	</Fragment>
+
+	<div class="layout">
+		<article>
+			{heroImage && <Image class="hero-img" src={heroImage} alt="" width={690} />}
+			<div class="content" data-pagefind-body>
+				<slot />
 			</div>
 			{tags.length > 0 && (
-				<div class="tags">{tags.map((t) => <a class="tag" href={tagUrl(t)}>{t}</a>)}</div>
+				<div class="tags">{tags.map((t) => <a class="tag" href={tagUrl(t)}>#{t}</a>)}</div>
 			)}
-		</header>
-		{heroImage && <Image class="hero" src={heroImage} alt="" width={740} />}
-		<div class="content" data-pagefind-body>
-			<slot />
-		</div>
-	</article>
-	<Giscus />
+			<Giscus />
+		</article>
+		<Toc headings={headings} />
+	</div>
 </Base>
 
 <style>
-	header {
-		margin-bottom: 2rem;
-	}
 	h1 {
-		margin: 0 0 0.5rem;
-		font-size: 2rem;
+		margin: 0;
+		max-width: var(--content-width);
+		font-size: clamp(2rem, 1.5rem + 1.6vw, 2.5rem);
+		line-height: 1.25;
+		font-weight: 650;
+		letter-spacing: -0.01em;
+	}
+	.subtitle {
+		margin: 0.6rem 0 0;
+		max-width: var(--content-width);
+		font-size: 1.3rem;
+		line-height: 1.5;
+		color: var(--text-soft);
 	}
 	.meta {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 0.4em;
-		font-size: 0.9rem;
+		margin: 2.2rem 0 0;
+		font-size: 1rem;
+		color: var(--text);
 	}
-	.tags {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 0.4rem;
-		margin-top: 0.6rem;
+	.meta .label {
+		color: var(--text-soft);
 	}
-	.hero {
+	.meta strong {
+		font-weight: 500;
+	}
+	.sep {
+		margin: 0 0.5em;
+		color: var(--text-soft);
+	}
+
+	.layout {
+		display: grid;
+		grid-template-columns: minmax(0, var(--content-width)) var(--toc-width);
+		justify-content: space-between;
+		gap: 4rem;
+		align-items: start;
+	}
+	article {
+		min-width: 0;
+	}
+	.hero-img {
 		display: block;
-		margin: 0 auto 2rem;
+		margin: 0 auto 2.5rem;
 		max-height: 360px;
 		width: auto;
 	}
-	.content :global(h1:first-child),
-	.content :global(h2:first-child) {
+	.content :global(> :first-child) {
 		margin-top: 0;
 	}
 	.content :global(p img) {
 		display: block;
 		margin: 1.5rem auto;
+	}
+	.tags {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.5rem;
+		margin-top: 3rem;
+	}
+
+	@media (max-width: 1099px) {
+		.layout {
+			grid-template-columns: minmax(0, 1fr);
+			max-width: var(--content-width);
+			gap: 0;
+		}
+		.layout > :global(.toc) {
+			order: -1;
+		}
 	}
 </style>
