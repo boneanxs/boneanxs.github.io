@@ -1,0 +1,75 @@
+---
+import 'katex/dist/katex.min.css';
+import { Image } from 'astro:assets';
+import FormattedDate from '../components/FormattedDate.astro';
+import Giscus from '../components/Giscus.astro';
+import type { Post } from '../utils/posts';
+import { tagUrl } from '../utils/posts';
+import Base from './Base.astro';
+
+interface Props {
+	post: Post;
+	readingMinutes: number;
+}
+const { post, readingMinutes } = Astro.props;
+const { title, description, pubDate, updatedDate, tags, category, heroImage } = post.data;
+const showUpdated = updatedDate && updatedDate.toDateString() !== pubDate.toDateString();
+---
+
+<Base title={title} description={description} image={heroImage?.src}>
+	<article>
+		<header>
+			<h1 data-pagefind-meta="title">{title}</h1>
+			<div class="meta muted">
+				<FormattedDate date={pubDate} />
+				{showUpdated && <span>· 更新于 <FormattedDate date={updatedDate} /></span>}
+				<span>· 约 {readingMinutes} 分钟</span>
+				{category && <span>· {category}</span>}
+			</div>
+			{tags.length > 0 && (
+				<div class="tags">{tags.map((t) => <a class="tag" href={tagUrl(t)}>{t}</a>)}</div>
+			)}
+		</header>
+		{heroImage && <Image class="hero" src={heroImage} alt="" width={740} />}
+		<div class="content" data-pagefind-body>
+			<slot />
+		</div>
+	</article>
+	<Giscus />
+</Base>
+
+<style>
+	header {
+		margin-bottom: 2rem;
+	}
+	h1 {
+		margin: 0 0 0.5rem;
+		font-size: 2rem;
+	}
+	.meta {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.4em;
+		font-size: 0.9rem;
+	}
+	.tags {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.4rem;
+		margin-top: 0.6rem;
+	}
+	.hero {
+		display: block;
+		margin: 0 auto 2rem;
+		max-height: 360px;
+		width: auto;
+	}
+	.content :global(h1:first-child),
+	.content :global(h2:first-child) {
+		margin-top: 0;
+	}
+	.content :global(p img) {
+		display: block;
+		margin: 1.5rem auto;
+	}
+</style>

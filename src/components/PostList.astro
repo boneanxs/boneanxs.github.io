@@ -1,0 +1,82 @@
+---
+import type { Post } from '../utils/posts';
+import { postUrl, tagUrl } from '../utils/posts';
+
+interface Props {
+	posts: Post[];
+}
+const { posts } = Astro.props;
+
+const byYear = new Map<number, Post[]>();
+for (const p of posts) {
+	const y = p.data.pubDate.getFullYear();
+	byYear.set(y, [...(byYear.get(y) ?? []), p]);
+}
+const fmt = (d: Date) =>
+	d.toLocaleDateString('zh-CN', { month: '2-digit', day: '2-digit', timeZone: 'Asia/Shanghai' });
+---
+
+{[...byYear.entries()].map(([year, list]) => (
+	<section>
+		<h2 class="year">{year}</h2>
+		<ul>
+			{list.map((p) => (
+				<li>
+					<time class="muted" datetime={p.data.pubDate.toISOString()}>{fmt(p.data.pubDate)}</time>
+					<div class="body">
+						<a class="title" href={postUrl(p)}>{p.data.title}{p.data.draft && <span class="muted"> (草稿)</span>}</a>
+						{p.data.tags.length > 0 && (
+							<div class="tags">
+								{p.data.tags.map((t) => <a class="tag" href={tagUrl(t)}>{t}</a>)}
+							</div>
+						)}
+					</div>
+				</li>
+			))}
+		</ul>
+	</section>
+))}
+
+<style>
+	.year {
+		font-size: 1.25rem;
+		margin: 2.2rem 0 0.6rem;
+		color: var(--text-soft);
+	}
+	section:first-child .year {
+		margin-top: 0;
+	}
+	ul {
+		list-style: none;
+		margin: 0;
+		padding: 0;
+	}
+	li {
+		display: flex;
+		gap: 1.2rem;
+		padding: 0.55rem 0;
+		border-bottom: 1px dashed var(--border);
+	}
+	time {
+		flex: none;
+		font-family: var(--font-mono);
+		font-size: 0.875rem;
+		padding-top: 0.2rem;
+	}
+	.body {
+		min-width: 0;
+	}
+	.title {
+		color: var(--text);
+		font-weight: 550;
+	}
+	.title:hover {
+		color: var(--accent);
+	}
+	.tags {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.35rem;
+		margin-top: 0.2rem;
+	}
+</style>

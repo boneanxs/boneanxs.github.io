@@ -1,0 +1,28 @@
+---
+import PostList from '../components/PostList.astro';
+import { SITE_DESCRIPTION, SITE_TITLE } from '../consts';
+import Base from '../layouts/Base.astro';
+import { getPosts } from '../utils/posts';
+
+const posts = await getPosts();
+---
+
+<Base description={SITE_DESCRIPTION}>
+	<div class="intro">
+		<h1>{SITE_TITLE}</h1>
+		<p class="muted">{SITE_DESCRIPTION} · 共 {posts.length} 篇文章</p>
+	</div>
+	<PostList posts={posts} />
+</Base>
+
+<style>
+	.intro {
+		margin-bottom: 2.5rem;
+	}
+	.intro h1 {
+		margin: 0;
+	}
+	.intro p {
+		margin: 0.3rem 0 0;
+	}
+</style>

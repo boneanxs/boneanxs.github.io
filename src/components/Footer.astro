@@ -1,0 +1,33 @@
+---
+import { GITHUB_URL, SITE_TITLE } from '../consts';
+const year = new Date().getFullYear();
+---
+
+<footer>
+	<span>© 2015–{year} {SITE_TITLE}</span>
+	<span class="sep">·</span>
+	<a href="/rss.xml">RSS</a>
+	<span class="sep">·</span>
+	<a href={GITHUB_URL} target="_blank" rel="noopener">GitHub</a>
+	<span class="sep">·</span>
+	<span>Built with <a href="https://astro.build" target="_blank" rel="noopener">Astro</a></span>
+</footer>
+
+<style>
+	footer {
+		border-top: 1px solid var(--border);
+		padding: 1.5rem 16px 2rem;
+		text-align: center;
+		font-size: 0.875rem;
+		color: var(--text-soft);
+	}
+	footer a {
+		color: var(--text-soft);
+	}
+	footer a:hover {
+		color: var(--text);
+	}
+	.sep {
+		margin: 0 0.4em;
+	}
+</style>

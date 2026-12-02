@@ -1,0 +1,54 @@
+---
+import Base from '../layouts/Base.astro';
+---
+
+<Base title="搜索" description="全文搜索">
+	<link slot="head" rel="stylesheet" href="/pagefind/pagefind-ui.css" />
+	<h1>搜索</h1>
+	<div id="search"></div>
+	<noscript>搜索需要启用 JavaScript。</noscript>
+	<p class="muted hint" id="dev-hint" hidden>搜索索引在 <code>npm run build</code> 时生成，开发模式下不可用。</p>
+</Base>
+
+<script is:inline>
+	(() => {
+		const s = document.createElement('script');
+		s.src = '/pagefind/pagefind-ui.js';
+		s.onload = () => {
+			// eslint-disable-next-line no-undef
+			new PagefindUI({
+				element: '#search',
+				showSubResults: true,
+				showImages: false,
+				autofocus: true,
+				translations: { placeholder: '搜索文章…', zero_results: '没有找到与 [SEARCH_TERM] 相关的结果' },
+			});
+			const q = new URLSearchParams(location.search).get('q');
+			if (q) {
+				const input = document.querySelector('#search input');
+				if (input) {
+					input.value = q;
+					input.dispatchEvent(new Event('input'));
+				}
+			}
+		};
+		s.onerror = () => {
+			document.getElementById('dev-hint').hidden = false;
+		};
+		document.head.appendChild(s);
+	})();
+</script>
+
+<style>
+	h1 {
+		margin-top: 0;
+	}
+	#search {
+		--pagefind-ui-primary: var(--accent);
+		--pagefind-ui-text: var(--text);
+		--pagefind-ui-background: var(--bg);
+		--pagefind-ui-border: var(--border);
+		--pagefind-ui-tag: var(--bg-soft);
+		--pagefind-ui-font: var(--font-sans);
+	}
+</style>

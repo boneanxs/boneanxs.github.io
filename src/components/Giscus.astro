@@ -1,0 +1,43 @@
+---
+import { GISCUS, SITE_LANG } from '../consts';
+const enabled = Boolean(GISCUS.repoId && GISCUS.categoryId);
+---
+
+{enabled && (
+	<section class="comments">
+		<script
+			is:inline
+			src="https://giscus.app/client.js"
+			data-repo={GISCUS.repo}
+			data-repo-id={GISCUS.repoId}
+			data-category={GISCUS.category}
+			data-category-id={GISCUS.categoryId}
+			data-mapping="pathname"
+			data-strict="1"
+			data-reactions-enabled="1"
+			data-emit-metadata="0"
+			data-input-position="top"
+			data-theme="preferred_color_scheme"
+			data-lang={SITE_LANG}
+			data-loading="lazy"
+			crossorigin="anonymous"
+			async
+		></script>
+	</section>
+)}
+
+{enabled && (
+	<script is:inline>
+		// Keep giscus in sync with the manual theme toggle.
+		window.addEventListener('themechange', (e) => {
+			const frame = document.querySelector('iframe.giscus-frame');
+			frame?.contentWindow?.postMessage({ giscus: { setConfig: { theme: e.detail } } }, 'https://giscus.app');
+		});
+	</script>
+)}
+
+<style>
+	.comments {
+		margin-top: 3rem;
+	}
+</style>
