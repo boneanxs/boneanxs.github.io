@@ -7,6 +7,6 @@ title: 关于
 
 脑子里想的很多，以前做的很少，希望在AI的帮助下，可以做的更多
 
-人生信条：** DO LESS, DO Better! **
+人生信条：**DO LESS, DO Better!**
 
 - GitHub：[boneanxs](https://github.com/boneanxs)
