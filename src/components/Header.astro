@@ -1,34 +1,61 @@
 ---
 import { SITE_TITLE } from '../consts';
+import { HTML_LANG, LOCALE_LABEL, localizePath, otherLocales, stripLocale, useTranslations, type Locale } from '../i18n/ui';
+
+interface Props {
+	locale: Locale;
+	/** URLs of the current page in other languages (only those that exist). */
+	alternates: Partial<Record<Locale, string>>;
+}
+const { locale, alternates } = Astro.props;
+const t = useTranslations(locale);
 
 const links = [
-	{ href: '/', label: '文章' },
-	{ href: '/tags/', label: '标签' },
-	{ href: '/about/', label: '关于' },
+	{ href: '/', label: t('nav.posts') },
+	{ href: '/tags/', label: t('nav.tags') },
+	{ href: '/about/', label: t('nav.about') },
 ];
-const path = Astro.url.pathname;
+const path = stripLocale(Astro.url.pathname);
 const isActive = (href: string) =>
 	href === '/' ? path === '/' || path.startsWith('/posts/') : path.startsWith(href.replace(/\/$/, ''));
+
+// Language switcher: go to this page's translation, or that language's home page if there is none.
+const switchTo = otherLocales(locale).map((l) => ({
+	locale: l,
+	href: alternates[l] ?? localizePath('/', l),
+}));
 ---
 
 <header class="container">
-	<a class="brand" href="/">{SITE_TITLE}</a>
-	<nav aria-label="主导航">
+	<a class="brand" href={localizePath('/', locale)}>{SITE_TITLE}</a>
+	<nav aria-label={t('nav.main')}>
 		{links.map((l) => (
-			<a href={l.href} class:list={{ active: isActive(l.href) }}>{l.label}</a>
+			<a href={localizePath(l.href, locale)} class:list={{ active: isActive(l.href) }}>{l.label}</a>
 		))}
 	</nav>
 	<div class="actions">
-		<a class="icon" href="/search/" aria-label="搜索" title="搜索">
+		<a class="icon" href={localizePath('/search/', locale)} aria-label={t('nav.search')} title={t('nav.search')}>
 			<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
 		</a>
-		<button id="theme-toggle" class="icon" type="button" aria-label="切换亮色/暗色主题" title="切换主题">
+		<button id="theme-toggle" class="icon" type="button" aria-label={t('nav.theme')} title={t('nav.themeShort')}>
 			<svg class="sun" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.5" /><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" /></svg>
 			<svg class="moon" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z" /></svg>
 		</button>
-		<a class="icon" href="/rss.xml" aria-label="RSS 订阅" title="RSS">
+		<a class="icon rss" href={localizePath('/rss.xml', locale)} aria-label={t('nav.rss')} title="RSS">
 			<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 11a9 9 0 0 1 9 9M4 4a16 16 0 0 1 16 16" /><circle cx="5" cy="19" r="1" fill="currentColor" /></svg>
 		</a>
+		{switchTo.map((s) => (
+			<a
+				class="lang"
+				href={s.href}
+				hreflang={HTML_LANG[s.locale]}
+				lang={HTML_LANG[s.locale]}
+				title={t('nav.lang')}
+				aria-label={t('nav.lang')}
+			>
+				{s.locale === 'zh' ? '中' : s.locale.toUpperCase()}
+			</a>
+		))}
 	</div>
 </header>
 
@@ -105,6 +132,25 @@ const isActive = (href: string) =>
 	.icon:hover {
 		transform: scale(1.1);
 	}
+	.lang {
+		display: grid;
+		place-items: center;
+		min-width: 40px;
+		height: 32px;
+		padding: 0 0.6rem;
+		border: 1.5px solid currentColor;
+		border-radius: 8px;
+		color: var(--text);
+		font-size: 0.85rem;
+		font-weight: 700;
+		letter-spacing: 0.02em;
+		transition: color 0.2s, transform 0.2s;
+	}
+	.lang:hover {
+		color: var(--accent);
+		text-decoration: none;
+		transform: scale(1.05);
+	}
 	.moon {
 		display: none;
 	}
@@ -143,9 +189,15 @@ const isActive = (href: string) =>
 			width: 34px;
 			height: 34px;
 		}
+		.lang {
+			min-width: 34px;
+			height: 28px;
+			padding: 0 0.4rem;
+			margin-left: 0.25rem;
+		}
 	}
 	@media (max-width: 400px) {
-		.actions a[href='/rss.xml'] {
+		.actions .rss {
 			display: none;
 		}
 	}

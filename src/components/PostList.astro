@@ -1,19 +1,21 @@
 ---
+import { formatDate, HTML_LANG, useTranslations, type Locale } from '../i18n/ui';
 import type { Post } from '../utils/posts';
-import { postUrl, tagUrl } from '../utils/posts';
+import { postLang, postUrl, tagUrl } from '../utils/posts';
 
 interface Props {
 	posts: Post[];
+	locale: Locale;
 }
-const { posts } = Astro.props;
+const { posts, locale } = Astro.props;
+const t = useTranslations(locale);
 
 const byYear = new Map<number, Post[]>();
 for (const p of posts) {
 	const y = p.data.pubDate.getFullYear();
 	byYear.set(y, [...(byYear.get(y) ?? []), p]);
 }
-const fmt = (d: Date) =>
-	d.toLocaleDateString('zh-CN', { month: '2-digit', day: '2-digit', timeZone: 'Asia/Shanghai' });
+const fmt = (d: Date) => formatDate(d, locale, 'short');
 ---
 
 {[...byYear.entries()].map(([year, list]) => (
@@ -24,10 +26,12 @@ const fmt = (d: Date) =>
 				<li>
 					<time class="muted" datetime={p.data.pubDate.toISOString()}>{fmt(p.data.pubDate)}</time>
 					<div class="body">
-						<a class="title" href={postUrl(p)}>{p.data.title}{p.data.draft && <span class="muted"> (草稿)</span>}</a>
+						<a class="title" href={postUrl(p)} lang={postLang(p) !== locale ? HTML_LANG[postLang(p)] : undefined}>{p.data.title}</a>
+							{p.data.draft && <span class="muted">{t('post.draft')}</span>}
+							{postLang(p) !== locale && <span class="lang-badge">{postLang(p).toUpperCase()}</span>}
 						{p.data.tags.length > 0 && (
 							<div class="tags">
-								{p.data.tags.map((t) => <a class="tag" href={tagUrl(t)}>{t}</a>)}
+								{p.data.tags.map((tag) => <a class="tag" href={tagUrl(tag, locale)}>{tag}</a>)}
 							</div>
 						)}
 					</div>

@@ -1,23 +1,14 @@
 ---
-import { render } from 'astro:content';
 import BlogPost from '../../layouts/BlogPost.astro';
-import { getPosts, type Post } from '../../utils/posts';
+import { getPostsIn, postSlug, type Post } from '../../utils/posts';
 
+// Only posts written in this language are served under this prefix.
 export async function getStaticPaths() {
-	const posts = await getPosts();
-	return posts.map((post) => ({ params: { slug: post.id }, props: { post } }));
+	const posts = await getPostsIn('zh');
+	return posts.map((post) => ({ params: { slug: postSlug(post) }, props: { post } }));
 }
 
 const { post } = Astro.props as { post: Post };
-const { Content, headings } = await render(post);
-
-// Rough reading time: ~400 CJK chars or ~200 English words per minute.
-const body = post.body ?? '';
-const cjk = (body.match(/[一-鿿]/g) ?? []).length;
-const words = (body.replace(/[一-鿿]/g, ' ').match(/[A-Za-z0-9]+/g) ?? []).length;
-const readingMinutes = Math.max(1, Math.round(cjk / 400 + words / 200));
 ---
 
-<BlogPost post={post} readingMinutes={readingMinutes} headings={headings}>
-	<Content />
-</BlogPost>
+<BlogPost post={post} />

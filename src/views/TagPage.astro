@@ -1,0 +1,31 @@
+---
+import PostList from '../components/PostList.astro';
+import { localizePath, useTranslations, type Locale } from '../i18n/ui';
+import Base from '../layouts/Base.astro';
+import type { Post } from '../utils/posts';
+
+interface Props {
+	locale: Locale;
+	tag: string;
+	posts: Post[];
+	/** Tag page URL in each locale where this tag exists. */
+	translations: Partial<Record<Locale, string>>;
+}
+const { locale, tag, posts, translations } = Astro.props;
+const t = useTranslations(locale);
+---
+
+<Base title={t('tag.title')(tag)} description={t('tag.description')(tag)} translations={translations}>
+	<h1>#{tag}</h1>
+	<p class="muted">{t('tag.count')(posts.length)} · <a href={localizePath('/tags/', locale)}>{t('tag.all')}</a></p>
+	<PostList posts={posts} locale={locale} />
+</Base>
+
+<style>
+	h1 {
+		margin: 0;
+	}
+	p {
+		margin: 0.3rem 0 2rem;
+	}
+</style>

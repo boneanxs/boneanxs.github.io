@@ -1,5 +1,11 @@
 ---
-import { GISCUS, SITE_LANG } from '../consts';
+import { GISCUS } from '../consts';
+import { HTML_LANG, type Locale } from '../i18n/ui';
+
+interface Props {
+	locale: Locale;
+}
+const { locale } = Astro.props;
 const enabled = Boolean(GISCUS.repoId && GISCUS.categoryId);
 ---
 
@@ -18,7 +24,7 @@ const enabled = Boolean(GISCUS.repoId && GISCUS.categoryId);
 			data-emit-metadata="0"
 			data-input-position="top"
 			data-theme="preferred_color_scheme"
-			data-lang={SITE_LANG}
+			data-lang={HTML_LANG[locale]}
 			data-loading="lazy"
 			crossorigin="anonymous"
 			async

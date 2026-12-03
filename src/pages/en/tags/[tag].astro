@@ -1,0 +1,10 @@
+---
+import { tagStaticPaths } from '../../../utils/posts';
+import TagPage from '../../../views/TagPage.astro';
+
+export function getStaticPaths() {
+	return tagStaticPaths('en');
+}
+---
+
+<TagPage {...Astro.props} />

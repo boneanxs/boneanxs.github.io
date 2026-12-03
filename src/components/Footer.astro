@@ -1,16 +1,23 @@
 ---
 import { GITHUB_URL, SITE_TITLE } from '../consts';
+import { localizePath, useTranslations, type Locale } from '../i18n/ui';
+
+interface Props {
+	locale: Locale;
+}
+const { locale } = Astro.props;
+const t = useTranslations(locale);
 const year = new Date().getFullYear();
 ---
 
 <footer>
 	<span>© 2015–{year} {SITE_TITLE}</span>
 	<span class="sep">·</span>
-	<a href="/rss.xml">RSS</a>
+	<a href={localizePath('/rss.xml', locale)}>RSS</a>
 	<span class="sep">·</span>
 	<a href={GITHUB_URL} target="_blank" rel="noopener">GitHub</a>
 	<span class="sep">·</span>
-	<span>Built with <a href="https://astro.build" target="_blank" rel="noopener">Astro</a></span>
+	<span>{t('footer.builtWith')} <a href="https://astro.build" target="_blank" rel="noopener">Astro</a></span>
 </footer>
 
 <style>

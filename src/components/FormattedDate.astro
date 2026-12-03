@@ -1,10 +1,13 @@
 ---
+import { formatDate, type Locale } from '../i18n/ui';
+
 interface Props {
 	date: Date;
+	locale: Locale;
 }
-const { date } = Astro.props;
+const { date, locale } = Astro.props;
 ---
 
 <time datetime={date.toISOString()}>
-	{date.toLocaleDateString('zh-CN', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'Asia/Shanghai' })}
+	{formatDate(date, locale)}
 </time>

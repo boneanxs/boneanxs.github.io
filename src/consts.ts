@@ -1,7 +1,6 @@
 // Global site settings.
 export const SITE_TITLE = "Rexan's blog";
-export const SITE_DESCRIPTION = '学习、记录与思考';
-export const SITE_LANG = 'zh-CN';
+// Site description is localized in src/i18n/ui.ts ('site.description').
 export const GITHUB_URL = 'https://github.com/boneanxs';
 
 // Cloudflare Web Analytics token (dash.cloudflare.com → Analytics & Logs → Web Analytics).

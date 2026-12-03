@@ -2,7 +2,7 @@
 import BaseHead from '../components/BaseHead.astro';
 import Footer from '../components/Footer.astro';
 import Header from '../components/Header.astro';
-import { SITE_LANG } from '../consts';
+import { HTML_LANG, LOCALES, localeFromPath, localizePath, useTranslations, type Locale } from '../i18n/ui';
 
 interface Props {
 	title?: string;
@@ -10,20 +10,30 @@ interface Props {
 	image?: string;
 	/** Use the full two-column container instead of a single centered column. */
 	wide?: boolean;
+	/**
+	 * URLs of this page in each language. Defaults to "the same path in every locale", which
+	 * suits pages that exist in all languages. Posts and tags pass only the versions that exist.
+	 */
+	translations?: Partial<Record<Locale, string>>;
 }
-const { wide = false, ...props } = Astro.props;
+const { wide = false, translations, ...props } = Astro.props;
 const hasHero = Astro.slots.has('hero');
+
+const locale = localeFromPath(Astro.url.pathname);
+const t = useTranslations(locale);
+const alternates =
+	translations ?? Object.fromEntries(LOCALES.map((l) => [l, localizePath(Astro.url.pathname, l)]));
 ---
 
 <!doctype html>
-<html lang={SITE_LANG}>
+<html lang={HTML_LANG[locale]}>
 	<head>
-		<BaseHead {...props} />
+		<BaseHead {...props} description={props.description ?? t('site.description')} locale={locale} alternates={alternates} />
 		<slot name="head" />
 	</head>
 	<body>
 		<div class:list={['sky', { 'has-hero': hasHero }]}>
-			<Header />
+			<Header locale={locale} alternates={alternates} />
 			{hasHero && (
 				<div class="hero container">
 					<slot name="hero" />
@@ -44,7 +54,7 @@ const hasHero = Astro.slots.has('hero');
 		<main class:list={['container', { wide }]}>
 			<slot />
 		</main>
-		<Footer />
+		<Footer locale={locale} />
 	</body>
 </html>
 

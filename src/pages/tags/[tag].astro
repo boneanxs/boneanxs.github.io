@@ -1,30 +1,10 @@
 ---
-import PostList from '../../components/PostList.astro';
-import Base from '../../layouts/Base.astro';
-import { allTags, getPosts, type Post } from '../../utils/posts';
+import { tagStaticPaths } from '../../utils/posts';
+import TagPage from '../../views/TagPage.astro';
 
-export async function getStaticPaths() {
-	const posts = await getPosts();
-	return allTags(posts).map(([tag]) => ({
-		params: { tag },
-		props: { tag, posts: posts.filter((p) => p.data.tags.includes(tag)) },
-	}));
+export function getStaticPaths() {
+	return tagStaticPaths('zh');
 }
-
-const { tag, posts } = Astro.props as { tag: string; posts: Post[] };
 ---
 
-<Base title={`标签：${tag}`} description={`标签为「${tag}」的文章`}>
-	<h1>#{tag}</h1>
-	<p class="muted">{posts.length} 篇文章 · <a href="/tags/">全部标签</a></p>
-	<PostList posts={posts} />
-</Base>
-
-<style>
-	h1 {
-		margin: 0;
-	}
-	p {
-		margin: 0.3rem 0 2rem;
-	}
-</style>
+<TagPage {...Astro.props} />

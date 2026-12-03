@@ -1,0 +1,14 @@
+---
+import BlogPost from '../../../layouts/BlogPost.astro';
+import { getPostsIn, postSlug, type Post } from '../../../utils/posts';
+
+// Only posts written in this language are served under this prefix.
+export async function getStaticPaths() {
+	const posts = await getPostsIn('en');
+	return posts.map((post) => ({ params: { slug: postSlug(post) }, props: { post } }));
+}
+
+const { post } = Astro.props as { post: Post };
+---
+
+<BlogPost post={post} />

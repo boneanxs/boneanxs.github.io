@@ -4,6 +4,9 @@ import { z } from 'astro/zod';
 
 const blog = defineCollection({
 	// Each post is either `slug.md` or `slug/index.md` (with images next to it).
+	// Translations sit next to it as `slug/index-<lang>.md` (e.g. `index-en.md`); the file name
+	// decides the post's language — see postLang() in src/utils/posts.ts.
+	// Note: no `slug` frontmatter override, since ids must keep the `/index-<lang>` suffix.
 	loader: glob({ base: './src/content/blog', pattern: '**/*.{md,mdx}' }),
 	schema: ({ image }) =>
 		z.object({

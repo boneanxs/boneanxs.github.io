@@ -14,7 +14,17 @@ const redirects = Object.fromEntries(
 export default defineConfig({
 	site: 'https://boneanxs.github.io',
 	trailingSlash: 'ignore',
-	integrations: [mdx(), sitemap()],
+	// Chinese is the default language at the site root; English lives under /en/.
+	// Keep in sync with LOCALES in src/i18n/ui.ts.
+	i18n: {
+		defaultLocale: 'zh',
+		locales: ['zh', 'en'],
+		routing: { prefixDefaultLocale: false },
+	},
+	integrations: [
+		mdx(),
+		sitemap({ i18n: { defaultLocale: 'zh', locales: { zh: 'zh-CN', en: 'en' } } }),
+	],
 	redirects: {
 		...redirects,
 		'/archives': '/',

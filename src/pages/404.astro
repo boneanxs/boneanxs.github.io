@@ -1,11 +1,14 @@
 ---
 import Base from '../layouts/Base.astro';
+// GitHub Pages serves this single page for every missing URL, so it speaks both languages.
 ---
 
-<Base title="页面不存在">
+<Base title="404" translations={{}}>
 	<h1>404</h1>
 	<p>这个页面不存在，可能已经搬家了。</p>
 	<p><a href="/">← 返回首页</a> · <a href="/search/">搜索文章</a></p>
+	<p lang="en">This page doesn't exist — it may have moved.</p>
+	<p lang="en"><a href="/en/">← Back to home</a> · <a href="/en/search/">Search posts</a></p>
 </Base>
 
 <style>
