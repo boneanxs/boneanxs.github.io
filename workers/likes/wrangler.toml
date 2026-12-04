@@ -1,0 +1,21 @@
+name = "boneanxs-blog-likes"
+main = "index.js"
+compatibility_date = "2026-07-13"
+workers_dev = true
+preview_urls = false
+
+[vars]
+SITE_ORIGIN = "https://boneanxs.github.io"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "boneanxs-blog-likes"
+database_id = "a521620f-0606-4b57-ac94-cd044d987b7a"
+
+[[ratelimits]]
+name = "LIKE_WRITES"
+namespace_id = "41731"
+
+[ratelimits.simple]
+limit = 20
+period = 60

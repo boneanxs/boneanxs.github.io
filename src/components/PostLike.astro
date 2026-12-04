@@ -1,0 +1,103 @@
+---
+import { useTranslations, type Locale } from '../i18n/ui';
+
+interface Props {
+	slug: string;
+	locale: Locale;
+}
+
+const { slug, locale } = Astro.props;
+const t = useTranslations(locale);
+const api = import.meta.env.PUBLIC_LIKES_API_URL;
+---
+
+{api && (
+	<div class="post-like" data-post-like data-api={api} data-slug={slug} data-error={t('post.likeError')} hidden>
+		<button type="button" aria-pressed="false" disabled>
+			<span aria-hidden="true">👍</span>
+			{t('post.like')}
+			<span data-count></span>
+		</button>
+		<span class="status" role="status"></span>
+	</div>
+)}
+
+<script>
+	const visitorKey = 'blog-like-visitor';
+
+	for (const control of document.querySelectorAll<HTMLElement>('[data-post-like]')) {
+		const button = control.querySelector('button')!;
+		const count = control.querySelector('[data-count]')!;
+		const status = control.querySelector('[role="status"]')!;
+		let state: { liked: boolean; count: number } | undefined;
+
+		async function sync(liked?: boolean) {
+			button.disabled = true;
+			status.textContent = '';
+			try {
+				let visitor = localStorage.getItem(visitorKey);
+				if (!visitor) {
+					visitor = crypto.randomUUID();
+					localStorage.setItem(visitorKey, visitor);
+				}
+				const url = new URL('/likes', control.dataset.api);
+				url.searchParams.set('post', control.dataset.slug!);
+				url.searchParams.set('visitor', visitor);
+				const response = await fetch(url, {
+					method: liked === undefined ? 'GET' : liked ? 'PUT' : 'DELETE',
+					signal: AbortSignal.timeout(8000),
+				});
+				if (!response.ok) throw new Error('Likes request failed');
+				const result = await response.json();
+				if (!Number.isSafeInteger(result.count) || result.count < 0 || typeof result.liked !== 'boolean') {
+					throw new Error('Invalid likes response');
+				}
+				state = result;
+				button.setAttribute('aria-pressed', String(result.liked));
+				count.textContent = new Intl.NumberFormat(document.documentElement.lang).format(result.count);
+			} catch {
+				status.textContent = control.dataset.error!;
+			} finally {
+				button.disabled = false;
+			}
+		}
+
+		button.addEventListener('click', () => void sync(state ? !state.liked : undefined));
+		control.hidden = false;
+		void sync();
+	}
+</script>
+
+<style>
+	.post-like {
+		margin-top: 2rem;
+	}
+	button {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.45rem;
+		padding: 0.3rem 0.7rem;
+		border: 1px solid var(--border);
+		border-radius: var(--radius);
+		background: var(--bg);
+		color: var(--text);
+		font: inherit;
+		cursor: pointer;
+	}
+	button:hover:not(:disabled),
+	button[aria-pressed='true'] {
+		border-color: var(--accent);
+		color: var(--accent);
+	}
+	button:disabled {
+		cursor: wait;
+	}
+	.status {
+		display: block;
+		color: var(--text-soft);
+		font-size: 0.9rem;
+	}
+	.status:not(:empty) {
+		margin-top: 0.4rem;
+	}
+</style>

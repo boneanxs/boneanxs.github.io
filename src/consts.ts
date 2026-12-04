@@ -8,10 +8,10 @@ export const GITHUB_URL = 'https://github.com/boneanxs';
 export const CF_ANALYTICS_TOKEN = '95b34976750346578369d132f3273384';
 
 // Giscus comments (https://giscus.app). Leave repoId empty to disable comments.
-// 1. Enable Discussions on the repo  2. Install the giscus app  3. Copy the ids from giscus.app
+// Public IDs for the repository and its Announcements discussion category.
 export const GISCUS = {
 	repo: 'boneanxs/boneanxs.github.io',
-	repoId: '',
+	repoId: 'MDEwOlJlcG9zaXRvcnkxMjAwNzA2NjQ=',
 	category: 'Announcements',
-	categoryId: '',
+	categoryId: 'DIC_kwDOBygiCM4DMnt_',
 };

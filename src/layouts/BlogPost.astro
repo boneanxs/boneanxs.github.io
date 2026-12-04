@@ -4,10 +4,11 @@ import { Image } from 'astro:assets';
 import { render } from 'astro:content';
 import FormattedDate from '../components/FormattedDate.astro';
 import Giscus from '../components/Giscus.astro';
+import PostLike from '../components/PostLike.astro';
 import Toc from '../components/Toc.astro';
 import { HTML_LANG, LOCALE_LABEL, useTranslations, type Locale } from '../i18n/ui';
 import type { Post } from '../utils/posts';
-import { getTranslations, postLang, postUrl, readingMinutes, tagUrl } from '../utils/posts';
+import { getTranslations, postLang, postSlug, postUrl, readingMinutes, tagUrl } from '../utils/posts';
 import Base from './Base.astro';
 
 interface Props {
@@ -17,6 +18,7 @@ const { post } = Astro.props;
 const { Content, headings } = await render(post);
 const { title, description, pubDate, updatedDate, tags, category, heroImage } = post.data;
 const locale = postLang(post);
+const slug = postSlug(post);
 const t = useTranslations(locale);
 
 // The post's own language decides its URL; link other-language versions for the switcher and hreflang.
@@ -53,10 +55,11 @@ const subtitle = description && description.length <= 60 ? description : '';
 			<div class="content" data-pagefind-body>
 				<Content />
 			</div>
+			<PostLike slug={slug} locale={locale} />
 			{tags.length > 0 && (
 				<div class="tags">{tags.map((tag) => <a class="tag" href={tagUrl(tag, locale)}>#{tag}</a>)}</div>
 			)}
-			<Giscus locale={locale} />
+			<Giscus locale={locale} slug={slug} />
 		</article>
 		<Toc headings={headings} locale={locale} />
 	</div>
