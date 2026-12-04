@@ -1,0 +1,10 @@
+@import url('https://giscus.app/themes/dark.css');
+@import url('./giscus-theme.css');
+
+:root {
+	color-scheme: dark;
+	--comment-accent: #aab6ff;
+	--comment-accent-hover: #c0c8ff;
+	--comment-accent-text: #151b35;
+	--comment-accent-muted: #292d50;
+}

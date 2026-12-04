@@ -1,0 +1,10 @@
+@import url('https://giscus.app/themes/light.css');
+@import url('./giscus-theme.css');
+
+:root {
+	color-scheme: light;
+	--comment-accent: #4338ca;
+	--comment-accent-hover: #3730a3;
+	--comment-accent-text: #fff;
+	--comment-accent-muted: #eeedff;
+}

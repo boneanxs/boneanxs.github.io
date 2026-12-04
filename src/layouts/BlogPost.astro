@@ -55,10 +55,12 @@ const subtitle = description && description.length <= 60 ? description : '';
 			<div class="content" data-pagefind-body>
 				<Content />
 			</div>
-			<PostLike slug={slug} locale={locale} />
-			{tags.length > 0 && (
-				<div class="tags">{tags.map((tag) => <a class="tag" href={tagUrl(tag, locale)}>#{tag}</a>)}</div>
-			)}
+			<div class="post-footer">
+				{tags.length > 0 && (
+					<div class="tags">{tags.map((tag) => <a class="tag" href={tagUrl(tag, locale)}>#{tag}</a>)}</div>
+				)}
+				<PostLike slug={slug} locale={locale} />
+			</div>
 			<Giscus locale={locale} slug={slug} />
 		</article>
 		<Toc headings={headings} locale={locale} />
@@ -125,11 +127,32 @@ const subtitle = description && description.length <= 60 ? description : '';
 		display: block;
 		margin: 1.5rem auto;
 	}
+	.post-footer {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		flex-wrap: wrap;
+		gap: 0.65rem 1rem;
+		margin-top: 1.75rem;
+		padding-top: 1rem;
+		border-top: 1px solid var(--border);
+	}
 	.tags {
 		display: flex;
 		flex-wrap: wrap;
-		gap: 0.5rem;
-		margin-top: 3rem;
+		gap: 0.45rem;
+		min-width: 0;
+	}
+	.tags .tag {
+		border: 1px solid var(--border);
+		background: var(--bg);
+		color: var(--text-soft);
+		overflow-wrap: anywhere;
+	}
+	.tags .tag:hover {
+		color: var(--accent);
+		background: var(--accent-soft);
+		transform: none;
 	}
 
 	@media (max-width: 1099px) {
